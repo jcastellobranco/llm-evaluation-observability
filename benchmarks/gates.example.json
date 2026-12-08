@@ -1,0 +1,5 @@
+{
+  "_comment": "Copy to gates.json after the first real run. Set each minimum a little below the measured value so a regression fails the run.",
+  "bm25": {"ndcg_at_10": 0.0},
+  "hybrid_rrf": {"ndcg_at_10": 0.0, "recall_at_k": 0.0}
+}

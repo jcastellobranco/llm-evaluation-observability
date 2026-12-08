@@ -8,6 +8,7 @@ Reproducible evaluation baselines for generated answers and document retrieval.
 - Authenticated `POST /v1/evaluate/retrieval` computes Recall@K, MRR@K and Precision@K from labeled relevant/retrieved IDs.
 - Standalone deterministic reports with stable SHA-256 input dataset identifiers.
 - JSONL event support in the core library, Dockerfile, unit tests, GitHub Actions.
+- Retrieval benchmark harness comparing BM25, dense, hybrid RRF and cross-encoder reranking on public BEIR datasets, with nDCG@10, Recall, MRR, latency and regression gates. See [Retrieval benchmark](docs/RETRIEVAL_BENCHMARK.md).
 
 ## Run
 

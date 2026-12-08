@@ -1,0 +1,46 @@
+name: Retrieval benchmark
+# Manual run: downloads a public BEIR dataset and open models, compares
+# BM25, dense, hybrid RRF and hybrid + reranker, and publishes the table.
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: BEIR dataset (scifact, nfcorpus, fiqa ...)
+        default: scifact
+      strategies:
+        description: Comma list from bm25,dense,hybrid,rerank
+        default: bm25,dense,hybrid,rerank
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/huggingface
+            benchmarks/data
+          key: retrieval-benchmark-${{ inputs.dataset }}-v1
+      - name: Install (CPU-only PyTorch)
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[benchmark]'
+      - name: Run benchmark
+        run: |
+          python -m llm_eval.retrieval_benchmark \
+            --dataset "${{ inputs.dataset }}" \
+            --strategies "${{ inputs.strategies }}" \
+            --out benchmarks/results
+          cat "benchmarks/results/${{ inputs.dataset }}-results.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-benchmark-${{ inputs.dataset }}
+          path: benchmarks/results/
