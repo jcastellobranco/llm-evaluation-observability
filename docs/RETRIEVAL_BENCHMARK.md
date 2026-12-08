@@ -41,4 +41,21 @@ After the first real run, copy `benchmarks/gates.example.json` to `benchmarks/ga
 
 ## Results
 
-Run the benchmark and paste the generated table here.
+SciFact, 5,183 documents, 300 labeled test queries, k = 10. Run 2026-12-08 on an Apple M4 (macOS 15.6, Python 3.14), embedding model `all-MiniLM-L6-v2`, reranker `ms-marco-MiniLM-L-6-v2` over the hybrid top 50. Full report: [`benchmarks/results/scifact-results.md`](../benchmarks/results/scifact-results.md).
+
+| Strategy | nDCG@10 | Recall@10 | MRR@10 | Precision@10 | p50 ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| bm25 | 0.663 | 0.787 | 0.632 | 0.087 | 0.6 | 1.5 |
+| dense | 0.645 | 0.783 | 0.605 | 0.088 | 4.7 | 10.9 |
+| hybrid_rrf | 0.690 | 0.827 | 0.652 | 0.093 | 5.9 | 6.9 |
+| hybrid_rrf_rerank | 0.696 | 0.831 | 0.662 | 0.093 | 332.6 | 383.4 |
+
+Index build: BM25 0.2 s, dense embeddings 17.3 s.
+
+What the numbers say:
+
+- BM25 and dense scores match the published BEIR baselines for SciFact (about 0.665 and 0.645), which is a sanity check on the harness.
+- Hybrid RRF, the strategy the RAG service uses, beats BM25 by 2.7 nDCG points and dense by 4.5, and raises Recall@10 from 0.787 to 0.827, for about 5 ms more per query.
+- The cross-encoder adds only 0.6 nDCG points over hybrid RRF, within noise for 300 queries, at about 56 times the latency (333 ms vs 6 ms p50 on CPU/MPS). On this dataset reranking is not worth it; keep it off by default and re-check on ATLAS documents.
+
+The regression gates in `benchmarks/gates.json` are set slightly below these values.
